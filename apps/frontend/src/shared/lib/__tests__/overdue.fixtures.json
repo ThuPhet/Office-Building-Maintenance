@@ -1,0 +1,51 @@
+[
+  {
+    "name": "null due date is not overdue",
+    "dueAt": null,
+    "statusCode": "Assigned",
+    "now": "2026-05-01T00:00:00.000Z",
+    "expected": false
+  },
+  {
+    "name": "past due active request is overdue",
+    "dueAt": "2026-04-30T23:00:00.000Z",
+    "statusCode": "InProgress",
+    "now": "2026-05-01T00:00:00.000Z",
+    "expected": true
+  },
+  {
+    "name": "future due active request is not overdue",
+    "dueAt": "2026-05-01T01:00:00.000Z",
+    "statusCode": "OnHold",
+    "now": "2026-05-01T00:00:00.000Z",
+    "expected": false
+  },
+  {
+    "name": "exact due time is not overdue",
+    "dueAt": "2026-05-01T00:00:00.000Z",
+    "statusCode": "Assigned",
+    "now": "2026-05-01T00:00:00.000Z",
+    "expected": false
+  },
+  {
+    "name": "resolved remains overdue in slice 9",
+    "dueAt": "2026-04-30T00:00:00.000Z",
+    "statusCode": "Resolved",
+    "now": "2026-05-01T00:00:00.000Z",
+    "expected": true
+  },
+  {
+    "name": "closed is terminal for overdue",
+    "dueAt": "2026-04-30T00:00:00.000Z",
+    "statusCode": "Closed",
+    "now": "2026-05-01T00:00:00.000Z",
+    "expected": false
+  },
+  {
+    "name": "rejected is terminal for overdue",
+    "dueAt": "2026-04-30T00:00:00.000Z",
+    "statusCode": "Rejected",
+    "now": "2026-05-01T00:00:00.000Z",
+    "expected": false
+  }
+]

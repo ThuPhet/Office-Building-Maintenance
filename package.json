@@ -1,0 +1,31 @@
+{
+  "name": "office-building-maintenance-system",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.1",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev": "corepack pnpm --parallel --filter backend --filter frontend dev",
+    "build": "corepack pnpm --filter backend build && corepack pnpm --filter frontend build",
+    "lint": "eslint . --max-warnings=0",
+    "type-check": "corepack pnpm --filter backend type-check && corepack pnpm --filter frontend type-check",
+    "test": "corepack pnpm --filter backend test && corepack pnpm --filter frontend test",
+    "migrate": "corepack pnpm --filter backend prisma:migrate",
+    "seed": "corepack pnpm --filter backend prisma:seed",
+    "reset-demo": "corepack pnpm --filter backend prisma:reset",
+    "seed:perf": "corepack pnpm --filter backend seed:perf",
+    "e2e": "corepack pnpm --filter backend prisma:reset && corepack pnpm --filter backend prisma:seed && corepack pnpm --filter frontend e2e",
+    "openapi:lint": "redocly lint docs/api/openapi.yaml"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "@redocly/cli": "^2.30.3",
+    "eslint": "^9.26.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^15.15.0",
+    "typescript-eslint": "^8.31.1"
+  }
+}

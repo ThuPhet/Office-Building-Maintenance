@@ -1,0 +1,51 @@
+work_log_id,assignment_id,logged_by_user_id,time_spent_minutes,log_note,logged_at
+1,5,14,368,Completed repair,2026-03-16 08:01:08
+2,46,6,260,Replaced part,2026-04-08 23:42:08
+3,33,9,355,Tested fix,2026-02-27 04:07:08
+4,50,8,306,Diagnosed issue,2026-04-08 06:29:08
+5,21,8,31,Diagnosed issue,2026-04-01 07:19:08
+6,34,12,311,Diagnosed issue,2026-02-24 23:05:08
+7,44,6,88,Tested fix,2026-03-30 14:05:08
+8,4,14,186,Ordered parts,2026-02-21 22:53:08
+9,4,11,415,Diagnosed issue,2026-04-06 18:05:08
+10,26,13,129,Diagnosed issue,2026-03-04 09:26:08
+11,38,12,435,Completed repair,2026-04-14 20:50:08
+12,11,5,283,Tested fix,2026-04-06 02:38:08
+13,16,6,259,Ordered parts,2026-02-19 14:24:08
+14,36,6,202,Escalated to vendor,2026-03-03 04:29:08
+15,26,10,15,Ordered parts,2026-04-13 01:52:08
+16,13,10,84,Completed repair,2026-04-13 20:44:08
+17,22,6,294,Escalated to vendor,2026-03-26 00:30:08
+18,50,6,248,Replaced part,2026-03-08 22:49:08
+19,46,7,473,Remote support,2026-03-22 12:28:08
+20,8,13,106,On-site inspection,2026-03-23 21:34:08
+21,38,8,305,Diagnosed issue,2026-03-01 14:11:08
+22,25,14,292,Diagnosed issue,2026-03-10 06:37:08
+23,28,14,82,Remote support,2026-04-10 16:22:08
+24,28,11,95,Replaced part,2026-03-20 07:00:08
+25,14,5,435,On-site inspection,2026-02-28 10:44:08
+26,2,14,365,Tested fix,2026-02-26 09:04:08
+27,10,6,247,Ordered parts,2026-03-15 08:41:08
+28,2,14,314,Completed repair,2026-03-25 03:08:08
+29,29,12,189,Remote support,2026-03-28 15:28:08
+30,14,7,421,Diagnosed issue,2026-02-27 04:27:08
+31,27,12,199,Diagnosed issue,2026-03-06 05:59:08
+32,9,10,367,Tested fix,2026-04-13 12:36:08
+33,24,12,436,Tested fix,2026-04-12 04:51:08
+34,11,14,44,Replaced part,2026-04-09 00:10:08
+35,22,10,135,Escalated to vendor,2026-03-30 18:02:08
+36,33,5,117,Escalated to vendor,2026-03-22 03:09:08
+37,22,11,125,Ordered parts,2026-03-08 08:44:08
+38,17,13,230,Diagnosed issue,2026-03-14 07:32:08
+39,39,10,462,Ordered parts,2026-04-07 18:47:08
+40,20,5,367,Tested fix,2026-04-09 17:14:08
+41,4,12,221,Escalated to vendor,2026-03-20 05:39:08
+42,9,10,241,Tested fix,2026-03-12 21:44:08
+43,36,6,133,Ordered parts,2026-04-01 16:21:08
+44,4,10,45,Diagnosed issue,2026-04-05 15:15:08
+45,3,13,249,Remote support,2026-03-11 17:41:08
+46,22,7,382,Remote support,2026-04-03 14:27:08
+47,31,12,252,Replaced part,2026-04-06 23:31:08
+48,28,14,219,Completed repair,2026-03-22 12:56:08
+49,22,5,206,Escalated to vendor,2026-02-28 03:33:08
+50,48,14,413,Replaced part,2026-04-06 08:00:08

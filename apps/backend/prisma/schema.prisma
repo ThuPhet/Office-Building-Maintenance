@@ -1,0 +1,339 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          BigInt   @id @default(autoincrement()) @map("role_id") @db.UnsignedBigInt
+  code        String   @unique(map: "uq_roles_role_code") @map("role_code") @db.VarChar(30)
+  name        String   @map("role_name") @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+  users       User[]
+
+  @@map("roles")
+}
+
+model User {
+  id                           BigInt                      @id @default(autoincrement()) @map("user_id") @db.UnsignedBigInt
+  roleId                       BigInt                      @map("role_id") @db.UnsignedBigInt
+  username                     String                      @unique(map: "uq_users_username") @db.VarChar(50)
+  email                        String                      @unique(map: "uq_users_email") @db.VarChar(255)
+  passwordHash                 String                      @map("password_hash") @db.VarChar(255)
+  fullName                     String                      @map("full_name") @db.VarChar(150)
+  phone                        String?                     @db.VarChar(20)
+  avatarUrl                    String?                     @map("avatar_url") @db.VarChar(500)
+  accountStatus                String                      @default("Active") @map("account_status") @db.VarChar(20)
+  createdAt                    DateTime                    @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt                    DateTime                    @updatedAt @map("updated_at") @db.Timestamp(0)
+  role                         Role                        @relation(fields: [roleId], references: [id], onUpdate: Cascade)
+  maintenanceRequests          MaintenanceRequest[]        @relation("RequesterRequests")
+  assignedRequests             RequestAssignment[]         @relation("TechnicianAssignments")
+  assignedByAssignments        RequestAssignment[]         @relation("AssignedByAssignments")
+  unassignedByAssignments      RequestAssignment[]         @relation("UnassignedByAssignments")
+  workLogs                     WorkLog[]                   @relation("LoggedWorkLogs")
+  statusChanges                StatusHistory[]             @relation("ChangedStatusHistory")
+  requestComments              RequestComment[]            @relation("CommentAuthor")
+  requestAttachments           RequestAttachment[]         @relation("AttachmentUploader")
+  notifications                Notification[]              @relation("NotificationRecipient")
+  notificationPreferences      UserNotificationPreference?
+  uiPreferences                UserUiPreference?
+  reviewedRegistrationRequests RegistrationRequest[]       @relation("RegistrationRequestReviewedBy")
+
+  @@index([roleId], map: "idx_users_role_id")
+  @@map("users")
+}
+
+model RegistrationRequest {
+  id                BigInt    @id @default(autoincrement()) @map("registration_request_id") @db.UnsignedBigInt
+  fullName          String    @map("full_name") @db.VarChar(150)
+  username          String    @db.VarChar(64)
+  email             String    @db.VarChar(150)
+  phone             String?   @db.VarChar(32)
+  department        String?   @db.VarChar(100)
+  requestedRoleCode String    @map("requested_role_code") @db.VarChar(32)
+  passwordHash      String    @map("password_hash") @db.VarChar(255)
+  status            String    @default("PendingApproval") @db.VarChar(32)
+  rejectionReason   String?   @map("rejection_reason") @db.Text
+  reviewedByUserId  BigInt?   @map("reviewed_by_user_id") @db.UnsignedBigInt
+  reviewedAt        DateTime? @map("reviewed_at") @db.Timestamp(0)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamp(0)
+  reviewedBy        User?     @relation("RegistrationRequestReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([status], map: "idx_registration_requests_status")
+  @@index([username], map: "idx_registration_requests_username")
+  @@index([email], map: "idx_registration_requests_email")
+  @@index([reviewedByUserId], map: "idx_registration_requests_reviewed_by")
+  @@map("registration_requests")
+}
+
+model Location {
+  id                  BigInt               @id @default(autoincrement()) @map("location_id") @db.UnsignedBigInt
+  floorNo             Int                  @map("floor_no") @db.SmallInt
+  roomCode            String               @map("room_code") @db.VarChar(30)
+  roomName            String               @map("room_name") @db.VarChar(100)
+  description         String?              @db.VarChar(255)
+  isActive            Boolean              @default(true) @map("is_active")
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamp(0)
+  maintenanceRequests MaintenanceRequest[]
+
+  @@unique([floorNo, roomCode], map: "uq_locations_floor_room")
+  @@map("locations")
+}
+
+model RequestCategory {
+  id                 BigInt               @id @default(autoincrement()) @map("category_id") @db.UnsignedBigInt
+  code               String               @unique(map: "uq_request_categories_code") @map("category_code") @db.VarChar(30)
+  name               String               @map("category_name") @db.VarChar(100)
+  description        String?              @db.VarChar(255)
+  isActive           Boolean              @default(true) @map("is_active")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamp(0)
+  reportedInRequests MaintenanceRequest[] @relation("ReportedCategoryRequests")
+  triagedInRequests  MaintenanceRequest[] @relation("TriagedCategoryRequests")
+
+  @@map("request_categories")
+}
+
+model PriorityLevel {
+  id                 BigInt               @id @default(autoincrement()) @map("priority_id") @db.UnsignedBigInt
+  code               String               @unique(map: "uq_priority_levels_code") @map("priority_code") @db.VarChar(20)
+  name               String               @map("priority_name") @db.VarChar(50)
+  weight             Int                  @map("priority_weight") @db.SmallInt
+  defaultSlaHours    Int                  @map("default_sla_hours")
+  description        String?              @db.VarChar(255)
+  isActive           Boolean              @default(true) @map("is_active")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamp(0)
+  reportedInRequests MaintenanceRequest[] @relation("ReportedPriorityRequests")
+  triagedInRequests  MaintenanceRequest[] @relation("TriagedPriorityRequests")
+
+  @@map("priority_levels")
+}
+
+model RequestStatus {
+  id                  BigInt               @id @default(autoincrement()) @map("status_id") @db.UnsignedBigInt
+  code                String               @unique(map: "uq_request_statuses_code") @map("status_code") @db.VarChar(20)
+  name                String               @map("status_name") @db.VarChar(50)
+  displayOrder        Int                  @unique(map: "uq_request_statuses_display_order") @map("display_order") @db.SmallInt
+  isTerminal          Boolean              @default(false) @map("is_terminal")
+  description         String?              @db.VarChar(255)
+  isActive            Boolean              @default(true) @map("is_active")
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamp(0)
+  maintenanceRequests MaintenanceRequest[]
+  fromStatusHistory   StatusHistory[]      @relation("FromStatusHistory")
+  toStatusHistory     StatusHistory[]      @relation("ToStatusHistory")
+
+  @@map("request_statuses")
+}
+
+model MaintenanceRequest {
+  id                 BigInt              @id @default(autoincrement()) @map("request_id") @db.UnsignedBigInt
+  requesterId        BigInt              @map("requester_id") @db.UnsignedBigInt
+  locationId         BigInt              @map("location_id") @db.UnsignedBigInt
+  reportedCategoryId BigInt?             @map("reported_category_id") @db.UnsignedBigInt
+  reportedPriorityId BigInt?             @map("reported_priority_id") @db.UnsignedBigInt
+  categoryId         BigInt?             @map("category_id") @db.UnsignedBigInt
+  priorityId         BigInt?             @map("priority_id") @db.UnsignedBigInt
+  currentStatusId    BigInt              @map("current_status_id") @db.UnsignedBigInt
+  ticketNo           String              @unique(map: "uq_maintenance_requests_ticket_no") @map("ticket_no") @db.VarChar(30)
+  title              String              @db.VarChar(200)
+  description        String?             @db.Text
+  dueAt              DateTime?           @map("due_at") @db.Timestamp(0)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamp(0)
+  requester          User                @relation("RequesterRequests", fields: [requesterId], references: [id], onUpdate: Cascade)
+  location           Location            @relation(fields: [locationId], references: [id], onUpdate: Cascade)
+  reportedCategory   RequestCategory?    @relation("ReportedCategoryRequests", fields: [reportedCategoryId], references: [id], onUpdate: Cascade)
+  reportedPriority   PriorityLevel?      @relation("ReportedPriorityRequests", fields: [reportedPriorityId], references: [id], onUpdate: Cascade)
+  category           RequestCategory?    @relation("TriagedCategoryRequests", fields: [categoryId], references: [id], onUpdate: Cascade)
+  priority           PriorityLevel?      @relation("TriagedPriorityRequests", fields: [priorityId], references: [id], onUpdate: Cascade)
+  currentStatus      RequestStatus       @relation(fields: [currentStatusId], references: [id], onUpdate: Cascade)
+  assignments        RequestAssignment[]
+  workStatusHistory  StatusHistory[]
+  comments           RequestComment[]
+  attachments        RequestAttachment[]
+  notifications      Notification[]
+
+  @@index([requesterId], map: "idx_maintenance_requests_requester_id")
+  @@index([locationId], map: "idx_maintenance_requests_location_id")
+  @@index([currentStatusId], map: "idx_maintenance_requests_current_status_id")
+  @@index([dueAt], map: "idx_maintenance_requests_due_at")
+  @@map("maintenance_requests")
+}
+
+model RequestAssignment {
+  id                 BigInt             @id @default(autoincrement()) @map("assignment_id") @db.UnsignedBigInt
+  requestId          BigInt             @map("request_id") @db.UnsignedBigInt
+  technicianId       BigInt             @map("technician_id") @db.UnsignedBigInt
+  assignedByUserId   BigInt             @map("assigned_by_user_id") @db.UnsignedBigInt
+  unassignedByUserId BigInt?            @map("unassigned_by_user_id") @db.UnsignedBigInt
+  assignedAt         DateTime           @default(now()) @map("assigned_at") @db.Timestamp(0)
+  assignmentNote     String?            @map("assignment_note") @db.Text
+  isActive           Boolean            @default(true) @map("is_active")
+  unassignedAt       DateTime?          @map("unassigned_at") @db.Timestamp(0)
+  unassignmentReason String?            @map("unassignment_reason") @db.Text
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamp(0)
+  request            MaintenanceRequest @relation(fields: [requestId], references: [id], onUpdate: Cascade)
+  technician         User               @relation("TechnicianAssignments", fields: [technicianId], references: [id], onUpdate: Cascade)
+  assignedByUser     User               @relation("AssignedByAssignments", fields: [assignedByUserId], references: [id], onUpdate: Cascade)
+  unassignedByUser   User?              @relation("UnassignedByAssignments", fields: [unassignedByUserId], references: [id], onUpdate: Cascade)
+  workLogs           WorkLog[]
+
+  @@index([requestId], map: "idx_request_assignments_request_id")
+  @@index([technicianId], map: "idx_request_assignments_technician_id")
+  @@index([assignedByUserId], map: "idx_request_assignments_assigned_by")
+  @@index([requestId, isActive], map: "idx_request_assignments_active")
+  @@map("request_assignments")
+}
+
+model WorkLog {
+  id               BigInt            @id @default(autoincrement()) @map("work_log_id") @db.UnsignedBigInt
+  assignmentId     BigInt            @map("assignment_id") @db.UnsignedBigInt
+  loggedByUserId   BigInt            @map("logged_by_user_id") @db.UnsignedBigInt
+  logNote          String            @map("log_note") @db.Text
+  timeSpentMinutes Int               @default(0) @map("time_spent_minutes")
+  loggedAt         DateTime          @default(now()) @map("logged_at") @db.Timestamp(0)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamp(0)
+  assignment       RequestAssignment @relation(fields: [assignmentId], references: [id], onUpdate: Cascade)
+  loggedByUser     User              @relation("LoggedWorkLogs", fields: [loggedByUserId], references: [id], onUpdate: Cascade)
+
+  @@index([assignmentId], map: "idx_work_logs_assignment_id")
+  @@index([loggedByUserId], map: "idx_work_logs_logged_by")
+  @@map("work_logs")
+}
+
+model StatusHistory {
+  id              BigInt             @id @default(autoincrement()) @map("status_history_id") @db.UnsignedBigInt
+  requestId       BigInt             @map("request_id") @db.UnsignedBigInt
+  fromStatusId    BigInt?            @map("from_status_id") @db.UnsignedBigInt
+  toStatusId      BigInt             @map("to_status_id") @db.UnsignedBigInt
+  changedByUserId BigInt             @map("changed_by_user_id") @db.UnsignedBigInt
+  note            String?            @db.Text
+  changedAt       DateTime           @default(now()) @map("changed_at") @db.Timestamp(0)
+  request         MaintenanceRequest @relation(fields: [requestId], references: [id], onUpdate: Cascade)
+  fromStatus      RequestStatus?     @relation("FromStatusHistory", fields: [fromStatusId], references: [id], onUpdate: Cascade)
+  toStatus        RequestStatus      @relation("ToStatusHistory", fields: [toStatusId], references: [id], onUpdate: Cascade)
+  changedByUser   User               @relation("ChangedStatusHistory", fields: [changedByUserId], references: [id], onUpdate: Cascade)
+
+  @@index([requestId], map: "idx_status_history_request_id")
+  @@index([toStatusId], map: "idx_status_history_to_status")
+  @@index([changedByUserId], map: "idx_status_history_changed_by")
+  @@map("status_history")
+}
+
+model RequestComment {
+  id              BigInt             @id @default(autoincrement()) @map("comment_id") @db.UnsignedBigInt
+  requestId       BigInt             @map("request_id") @db.UnsignedBigInt
+  authorUserId    BigInt             @map("author_user_id") @db.UnsignedBigInt
+  parentCommentId BigInt?            @map("parent_comment_id") @db.UnsignedBigInt
+  content         String             @db.Text
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamp(0)
+  isEdited        Boolean            @default(false) @map("is_edited")
+  request         MaintenanceRequest @relation(fields: [requestId], references: [id], onUpdate: Cascade)
+  author          User               @relation("CommentAuthor", fields: [authorUserId], references: [id], onUpdate: Cascade)
+  parentComment   RequestComment?    @relation("CommentReplies", fields: [parentCommentId], references: [id], onUpdate: Cascade)
+  replies         RequestComment[]   @relation("CommentReplies")
+
+  @@index([requestId], map: "idx_request_comments_request_id")
+  @@index([authorUserId], map: "idx_request_comments_author_id")
+  @@index([parentCommentId], map: "idx_request_comments_parent_id")
+  @@map("request_comments")
+}
+
+model RequestAttachment {
+  id               BigInt             @id @default(autoincrement()) @map("attachment_id") @db.UnsignedBigInt
+  requestId        BigInt             @map("request_id") @db.UnsignedBigInt
+  uploadedByUserId BigInt             @map("uploaded_by_user_id") @db.UnsignedBigInt
+  attachmentType   String?            @map("attachment_type") @db.VarChar(30)
+  originalFileName String?            @map("original_file_name") @db.VarChar(255)
+  storedFilePath   String?            @map("stored_file_path") @db.VarChar(500)
+  mimeType         String?            @map("mime_type") @db.VarChar(100)
+  fileSizeBytes    BigInt?            @map("file_size_bytes") @db.UnsignedBigInt
+  uploadedAt       DateTime           @default(now()) @map("uploaded_at") @db.Timestamp(0)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamp(0)
+  request          MaintenanceRequest @relation(fields: [requestId], references: [id], onUpdate: Cascade)
+  uploadedByUser   User               @relation("AttachmentUploader", fields: [uploadedByUserId], references: [id], onUpdate: Cascade)
+
+  @@index([requestId], map: "idx_request_attachments_request_id")
+  @@index([uploadedByUserId], map: "idx_request_attachments_uploaded_by")
+  @@map("request_attachments")
+}
+
+model Notification {
+  id               BigInt              @id @default(autoincrement()) @map("notification_id") @db.UnsignedBigInt
+  recipientUserId  BigInt              @map("recipient_user_id") @db.UnsignedBigInt
+  requestId        BigInt?             @map("request_id") @db.UnsignedBigInt
+  notificationType String?             @map("notification_type") @db.VarChar(30)
+  title            String?             @db.VarChar(150)
+  message          String?             @db.Text
+  isRead           Boolean             @default(false) @map("is_read")
+  readAt           DateTime?           @map("read_at") @db.Timestamp(0)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamp(0)
+  recipientUser    User                @relation("NotificationRecipient", fields: [recipientUserId], references: [id], onUpdate: Cascade)
+  request          MaintenanceRequest? @relation(fields: [requestId], references: [id], onUpdate: Cascade)
+
+  @@index([recipientUserId], map: "idx_notifications_recipient")
+  @@index([requestId], map: "idx_notifications_request_id")
+  @@index([isRead], map: "idx_notifications_is_read")
+  @@map("notifications")
+}
+
+model UserNotificationPreference {
+  id                     BigInt   @id @default(autoincrement()) @map("user_notification_preference_id") @db.UnsignedBigInt
+  userId                 BigInt   @unique(map: "uq_user_notification_preferences_user_id") @map("user_id") @db.UnsignedBigInt
+  newTaskAssigned        Boolean  @default(true) @map("new_task_assigned")
+  taskUpdates            Boolean  @default(true) @map("task_updates")
+  overdueAlerts          Boolean  @default(true) @map("overdue_alerts")
+  weeklySummaryEmails    Boolean  @default(false) @map("weekly_summary_emails")
+  newMaintenanceRequests Boolean  @default(true) @map("new_maintenance_requests")
+  taskAssigned           Boolean  @default(true) @map("task_assigned")
+  taskCompletion         Boolean  @default(true) @map("task_completion")
+  systemAnnouncements    Boolean  @default(true) @map("system_announcements")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("user_notification_preferences")
+}
+
+model SystemConfiguration {
+  id                      Int      @id @default(1) @map("system_configuration_id") @db.UnsignedTinyInt
+  defaultPriorityCode     String   @default("MED") @map("default_priority_code") @db.VarChar(20)
+  technicianWorkloadLimit Int      @default(5) @map("technician_workload_limit") @db.SmallInt
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("system_configurations")
+}
+
+model UserUiPreference {
+  id        BigInt   @id @default(autoincrement()) @map("user_ui_preference_id") @db.UnsignedBigInt
+  userId    BigInt   @unique(map: "uq_user_ui_preferences_user_id") @map("user_id") @db.UnsignedBigInt
+  themeMode String   @default("SYSTEM_LIGHT") @map("theme_mode") @db.VarChar(32)
+  language  String   @default("en-US") @db.VarChar(16)
+  timeZone  String   @default("Asia/Saigon") @map("time_zone") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("user_ui_preferences")
+}
+
+model AppSequence {
+  name      String   @id @db.VarChar(64)
+  value     BigInt   @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("app_sequences")
+}

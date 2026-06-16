@@ -1,0 +1,51 @@
+notification_id,recipient_user_id,request_id,notification_type,title,message,is_read,read_at,created_at
+1,16,1,SMS,Request closed,Details for notification 1 regarding request REQ-2025-0001.,0,,2026-03-21 11:23:08
+2,26,26,SMS,New comment on your ticket,Details for notification 2 regarding request REQ-2025-0026.,0,,2026-04-14 16:27:08
+3,50,40,SMS,Request resolved,Details for notification 3 regarding request REQ-2025-0040.,0,,2026-03-25 16:48:08
+4,7,42,IN_APP,Technician on the way,Details for notification 4 regarding request REQ-2025-0042.,0,,2026-03-22 16:28:08
+5,22,20,EMAIL,Request resolved,Details for notification 5 regarding request REQ-2025-0020.,1,,2026-04-12 21:03:08
+6,40,6,SMS,Request status updated,Details for notification 6 regarding request REQ-2025-0006.,1,,2026-04-05 00:24:08
+7,34,38,PUSH,Reminder: pending request,Details for notification 7 regarding request REQ-2025-0038.,0,,2026-04-10 05:21:08
+8,33,42,SMS,New comment on your ticket,Details for notification 8 regarding request REQ-2025-0042.,0,,2026-03-29 03:42:08
+9,50,16,PUSH,New comment on your ticket,Details for notification 9 regarding request REQ-2025-0016.,0,,2026-04-11 12:06:08
+10,25,22,SMS,Technician on the way,Details for notification 10 regarding request REQ-2025-0022.,1,,2026-03-23 07:35:08
+11,10,5,SMS,Your request has been assigned,Details for notification 11 regarding request REQ-2025-0005.,0,,2026-03-23 05:48:08
+12,27,16,EMAIL,Technician on the way,Details for notification 12 regarding request REQ-2025-0016.,1,,2026-03-25 00:40:08
+13,44,26,EMAIL,Technician on the way,Details for notification 13 regarding request REQ-2025-0026.,0,,2026-04-20 01:51:08
+14,44,6,PUSH,Parts ordered for your request,Details for notification 14 regarding request REQ-2025-0006.,1,,2026-03-22 16:15:08
+15,20,42,SMS,Reminder: pending request,Details for notification 15 regarding request REQ-2025-0042.,0,,2026-04-01 09:55:08
+16,38,40,IN_APP,Parts ordered for your request,Details for notification 16 regarding request REQ-2025-0040.,1,,2026-04-01 20:19:08
+17,48,32,SMS,Your request has been assigned,Details for notification 17 regarding request REQ-2025-0032.,0,,2026-03-28 19:46:08
+18,3,31,PUSH,Request resolved,Details for notification 18 regarding request REQ-2025-0031.,0,,2026-04-05 15:02:08
+19,45,41,PUSH,Parts ordered for your request,Details for notification 19 regarding request REQ-2025-0041.,1,,2026-04-18 12:38:08
+20,17,8,PUSH,Request closed,Details for notification 20 regarding request REQ-2025-0008.,0,,2026-04-06 06:25:08
+21,49,7,IN_APP,Request status updated,Details for notification 21 regarding request REQ-2025-0007.,0,,2026-04-09 17:11:08
+22,12,43,IN_APP,Technician on the way,Details for notification 22 regarding request REQ-2025-0043.,1,,2026-04-01 10:40:08
+23,4,34,SMS,Parts ordered for your request,Details for notification 23 regarding request REQ-2025-0034.,1,,2026-03-30 02:53:08
+24,31,48,IN_APP,Request closed,Details for notification 24 regarding request REQ-2025-0048.,1,,2026-03-22 08:28:08
+25,7,32,SMS,Reminder: pending request,Details for notification 25 regarding request REQ-2025-0032.,1,,2026-03-21 18:16:08
+26,17,6,PUSH,SLA breach warning,Details for notification 26 regarding request REQ-2025-0006.,1,,2026-04-09 07:53:08
+27,31,2,SMS,Request status updated,Details for notification 27 regarding request REQ-2025-0002.,1,,2026-03-28 16:51:08
+28,39,38,IN_APP,New comment on your ticket,Details for notification 28 regarding request REQ-2025-0038.,0,,2026-04-14 14:29:08
+29,5,31,EMAIL,Request closed,Details for notification 29 regarding request REQ-2025-0031.,0,,2026-04-20 17:39:08
+30,36,10,PUSH,New request requires your approval,Details for notification 30 regarding request REQ-2025-0010.,1,,2026-03-29 10:52:08
+31,30,17,PUSH,Reminder: pending request,Details for notification 31 regarding request REQ-2025-0017.,1,,2026-04-18 10:38:08
+32,21,44,PUSH,New comment on your ticket,Details for notification 32 regarding request REQ-2025-0044.,0,,2026-03-27 19:15:08
+33,21,45,EMAIL,Request closed,Details for notification 33 regarding request REQ-2025-0045.,1,,2026-03-23 17:53:08
+34,45,25,EMAIL,Technician on the way,Details for notification 34 regarding request REQ-2025-0025.,1,,2026-03-28 03:36:08
+35,24,8,EMAIL,Request closed,Details for notification 35 regarding request REQ-2025-0008.,0,,2026-04-03 14:53:08
+36,49,26,SMS,SLA breach warning,Details for notification 36 regarding request REQ-2025-0026.,1,,2026-04-11 14:04:08
+37,25,2,SMS,New request requires your approval,Details for notification 37 regarding request REQ-2025-0002.,0,,2026-03-25 10:13:08
+38,23,8,IN_APP,Request closed,Details for notification 38 regarding request REQ-2025-0008.,1,,2026-04-18 20:02:08
+39,3,31,EMAIL,Technician on the way,Details for notification 39 regarding request REQ-2025-0031.,0,,2026-04-07 10:44:08
+40,20,19,SMS,Parts ordered for your request,Details for notification 40 regarding request REQ-2025-0019.,1,,2026-03-25 21:01:08
+41,2,12,PUSH,Reminder: pending request,Details for notification 41 regarding request REQ-2025-0012.,1,,2026-04-18 18:46:08
+42,32,10,SMS,New request requires your approval,Details for notification 42 regarding request REQ-2025-0010.,0,,2026-03-27 06:58:08
+43,42,10,EMAIL,New request requires your approval,Details for notification 43 regarding request REQ-2025-0010.,0,,2026-04-07 03:30:08
+44,45,15,EMAIL,Your request has been assigned,Details for notification 44 regarding request REQ-2025-0015.,0,,2026-04-09 15:02:08
+45,20,2,PUSH,New request requires your approval,Details for notification 45 regarding request REQ-2025-0002.,1,,2026-04-16 09:02:08
+46,12,15,SMS,Reminder: pending request,Details for notification 46 regarding request REQ-2025-0015.,0,,2026-04-10 03:23:08
+47,9,24,IN_APP,Parts ordered for your request,Details for notification 47 regarding request REQ-2025-0024.,1,,2026-04-14 01:03:08
+48,22,25,PUSH,Reminder: pending request,Details for notification 48 regarding request REQ-2025-0025.,0,,2026-04-17 21:45:08
+49,43,24,PUSH,Request status updated,Details for notification 49 regarding request REQ-2025-0024.,1,,2026-04-05 13:57:08
+50,1,22,IN_APP,SLA breach warning,Details for notification 50 regarding request REQ-2025-0022.,1,,2026-03-21 13:53:08

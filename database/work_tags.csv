@@ -1,0 +1,21 @@
+tag_id,tag_name,description
+1,urgent,Tag: urgent
+2,network,Tag: network
+3,hardware,Tag: hardware
+4,software,Tag: software
+5,plumbing,Tag: plumbing
+6,electrical,Tag: electrical
+7,hvac,Tag: hvac
+8,cleaning,Tag: cleaning
+9,safety,Tag: safety
+10,vendor,Tag: vendor
+11,warranty,Tag: warranty
+12,preventive,Tag: preventive
+13,recurring,Tag: recurring
+14,escalated,Tag: escalated
+15,remote,Tag: remote
+16,on-site,Tag: on-site
+17,follow-up,Tag: follow-up
+18,parts-needed,Tag: parts-needed
+19,approved,Tag: approved
+20,pending,Tag: pending

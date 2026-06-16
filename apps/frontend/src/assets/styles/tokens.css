@@ -1,0 +1,85 @@
+:root {
+  --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+
+  --color-primary-50: #eef4ff;
+  --color-primary-100: #d9e7ff;
+  --color-primary-300: #7aa7ff;
+  --color-primary-500: #2857c5;
+  --color-primary-700: #17357c;
+
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f7f8fc;
+  --color-neutral-100: #edf0f7;
+  --color-neutral-200: #d7dbe8;
+  --color-neutral-500: #69718d;
+  --color-neutral-700: #2d344d;
+  --color-neutral-900: #111725;
+
+  --color-success-100: #dff7eb;
+  --color-success-600: #188a54;
+  --color-warning-100: #fff1d7;
+  --color-warning-600: #b96a11;
+  --color-danger-100: #ffe1e1;
+  --color-danger-600: #c93f3f;
+  --color-info-100: #e5efff;
+  --color-info-600: #2f64d4;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+
+  --shadow-sm: 0 8px 20px rgba(18, 27, 56, 0.08);
+  --shadow-md: 0 18px 40px rgba(18, 27, 56, 0.12);
+  --shadow-lg: 0 28px 70px rgba(18, 27, 56, 0.16);
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 32px;
+  --font-size-2xl: 52px;
+
+  --line-height-tight: 1.1;
+  --line-height-snug: 1.3;
+  --line-height-body: 1.6;
+
+  --surface-page: linear-gradient(180deg, #f8fbff 0%, #eef3ff 100%);
+  --surface-card: rgba(255, 255, 255, 0.86);
+  --surface-strong: #111725;
+  --text-primary: var(--color-neutral-900);
+  --text-secondary: var(--color-neutral-700);
+  --text-muted: var(--color-neutral-500);
+  --border-subtle: rgba(29, 43, 83, 0.1);
+
+  --badge-status-submitted: var(--color-info-100);
+  --badge-status-inreview: var(--color-primary-100);
+  --badge-status-assigned: var(--color-neutral-100);
+  --badge-status-inprogress: var(--color-primary-100);
+  --badge-status-onhold: var(--color-warning-100);
+  --badge-status-resolved: var(--color-success-100);
+  --badge-status-closed: var(--color-neutral-100);
+  --badge-status-rejected: var(--color-danger-100);
+
+  --badge-priority-crit: var(--color-danger-100);
+  --badge-priority-high: var(--color-warning-100);
+  --badge-priority-med: var(--color-info-100);
+  --badge-priority-low: var(--color-neutral-100);
+  --badge-priority-plan: var(--color-primary-100);
+}
+
+/* Breakpoints:
+ * sm: 640px
+ * md: 768px
+ * lg: 1024px
+ * xl: 1280px
+ */

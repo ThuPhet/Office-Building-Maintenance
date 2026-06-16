@@ -1,0 +1,11 @@
+category_id,category_code,category_name,description,is_active
+1,IT,IT Support,"Hardware, software, network issues",1
+2,HVAC,HVAC,"Heating, ventilation, air conditioning",1
+3,ELEC,Electrical,Electrical faults and installations,1
+4,PLMB,Plumbing,Water and plumbing issues,1
+5,CLN,Cleaning,Cleaning and sanitation requests,1
+6,SECU,Security,"Access control, CCTV, locks",1
+7,FURN,Furniture,Furniture repair and moving,1
+8,NET,Network,LAN/WAN/WiFi issues,1
+9,FIRE,Fire Safety,"Fire alarm, extinguisher checks",1
+10,GEN,General,General maintenance,1

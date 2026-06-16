@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+coverage/
+.vite/
+
+# env files
+.env
+.env.local
+.env.*.local
+apps/*/.env
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# prisma
+apps/backend/dev.db
+apps/backend/dev.db-journal
+
+# uploads
+apps/backend/uploads/*
+!apps/backend/uploads/.gitkeep
+
+# test artifacts
+playwright-report/
+test-results/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# temporary
+tmp/

@@ -1,0 +1,51 @@
+location_id,floor_no,building_code,room_name,room_code,description,is_active
+1,1,Annex,Room H01,AN01001,Conference,1
+2,1,Annex,Room E02,AN01002,Storage,1
+3,2,HQ,Room B03,HQ02003,Conference,1
+4,1,HQ,Room B04,HQ01004,Lab,1
+5,4,HQ,Room A05,HQ04005,Conference,1
+6,5,HQ,Room D06,HQ05006,Server Room,1
+7,2,Annex,Room G07,AN02007,Break Room,1
+8,3,East Block,Room H08,EA03008,Lab,1
+9,1,Annex,Room G09,AN01009,Storage,1
+10,2,South Wing,Room G10,SO02010,Storage,1
+11,2,Annex,Room G11,AN02011,Storage,1
+12,2,East Block,Room E12,EA02012,Office,1
+13,2,HQ,Room A13,HQ02013,Server Room,1
+14,3,East Block,Room H14,EA03014,Storage,1
+15,2,Annex,Room E15,AN02015,Lab,1
+16,1,Annex,Room F16,AN01016,Storage,1
+17,1,South Wing,Room C17,SO01017,Lab,1
+18,5,HQ,Room H18,HQ05018,Server Room,1
+19,1,Annex,Room H19,AN01019,Storage,1
+20,1,Annex,Room H20,AN01020,Server Room,1
+21,1,North Wing,Room E21,NO01021,Office,1
+22,4,East Block,Room C22,EA04022,Storage,1
+23,2,Annex,Room F23,AN02023,Lab,1
+24,2,East Block,Room G24,EA02024,Break Room,1
+25,3,North Wing,Room H25,NO03025,Reception,1
+26,3,North Wing,Room H26,NO03026,Break Room,1
+27,1,East Block,Room C27,EA01027,Reception,1
+28,2,North Wing,Room C28,NO02028,Conference,1
+29,2,Annex,Room D29,AN02029,Server Room,1
+30,3,HQ,Room C30,HQ03030,Reception,1
+31,1,North Wing,Room D31,NO01031,Storage,1
+32,3,North Wing,Room E32,NO03032,Office,1
+33,1,HQ,Room B33,HQ01033,Break Room,1
+34,3,East Block,Room D34,EA03034,Conference,1
+35,1,HQ,Room H35,HQ01035,Office,1
+36,2,South Wing,Room D36,SO02036,Office,1
+37,1,Annex,Room B37,AN01037,Office,1
+38,4,HQ,Room G38,HQ04038,Conference,1
+39,1,North Wing,Room E39,NO01039,Server Room,1
+40,2,East Block,Room E40,EA02040,Server Room,1
+41,2,Annex,Room G41,AN02041,Reception,1
+42,1,Annex,Room E42,AN01042,Conference,1
+43,2,North Wing,Room B43,NO02043,Conference,1
+44,3,North Wing,Room E44,NO03044,Reception,1
+45,4,HQ,Room H45,HQ04045,Office,1
+46,3,HQ,Room D46,HQ03046,Reception,1
+47,2,North Wing,Room B47,NO02047,Office,0
+48,1,HQ,Room A48,HQ01048,Lab,0
+49,2,North Wing,Room D49,NO02049,Reception,0
+50,1,Annex,Room C50,AN01050,Storage,0

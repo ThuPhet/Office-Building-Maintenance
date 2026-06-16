@@ -1,0 +1,8 @@
+status_id,status_code,status_name,display_order,is_terminal,description,is_active
+1,OPEN,Open,1,0,"New request, not yet assigned",1
+2,ASSIGNED,Assigned,2,0,Assigned to a technician,1
+3,IN_PROGRESS,In Progress,3,0,Work is underway,1
+4,ON_HOLD,On Hold,4,0,Waiting for parts or approval,1
+5,RESOLVED,Resolved,5,0,Issue has been resolved,1
+6,CLOSED,Closed,6,1,Confirmed closed by requester,1
+7,CANCELLED,Cancelled,7,0,Request was cancelled,1

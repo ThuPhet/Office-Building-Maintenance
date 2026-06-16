@@ -1,0 +1,20 @@
+import { Transform } from 'class-transformer';
+import {
+  IsInt,
+  IsString,
+  MaxLength,
+  Min,
+  MinLength
+} from 'class-validator';
+
+export class ReassignRequestDto {
+  @IsInt()
+  @Min(1)
+  technicianId!: number;
+
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(5)
+  @MaxLength(1000)
+  reason!: string;
+}

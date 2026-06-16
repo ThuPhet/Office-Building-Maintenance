@@ -1,0 +1,4 @@
+role_id,role_name,role_code,description
+1,ADMIN,ADM,System administrator
+2,TECHNICIAN,TCH,Technician / support staff
+3,EMPLOYEE,EMP,Regular end-user

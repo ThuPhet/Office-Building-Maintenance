@@ -1,0 +1,1887 @@
+openapi: 3.0.3
+info:
+  title: Office Building Maintenance API
+  version: 0.1.0
+  license:
+    name: Proprietary internal coursework
+    url: https://facilityos.internal/license
+  description: >
+    Curated Slice 10 OpenAPI contract for the FacilityOS V1 backend. All
+    successful JSON responses use the shared success envelope. Error responses
+    use the shared error envelope.
+servers:
+  - url: /
+    description: Same-origin API root; documented paths include the /api/v1 prefix.
+tags:
+  - name: Health
+    description: Service health and readiness endpoints.
+  - name: Auth
+    description: Login and public registration-request entry points.
+  - name: Master Data
+    description: Canonical categories, locations, priorities, statuses, and technicians.
+  - name: Employee Requests
+    description: Employee-facing maintenance request creation and tracking.
+  - name: Manager Requests
+    description: Manager queue, triage, closeout, reports, and request portfolio views.
+  - name: Manager Assignments
+    description: Manager assignment and technician workload actions.
+  - name: Manager Portfolio
+    description: Manager technician list and technician detail portfolio APIs.
+  - name: Registration Requests
+    description: Manager review workflow for account registration requests.
+  - name: Technician Tasks
+    description: Technician assignment execution, evidence, and resolve workflow.
+  - name: Comments
+    description: Role-scoped comments on maintenance requests.
+  - name: Notifications
+    description: Current-user notification inbox and read-state actions.
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      security: []
+      summary: Return service health metadata.
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      security: []
+      summary: Authenticate by username or email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated session.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthSession'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/auth/register-request:
+    post:
+      tags: [Registration Requests]
+      operationId: createRegistrationRequest
+      security: []
+      summary: Create a public account registration request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registration request created.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/RegistrationRequestCreated'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refresh
+      security: []
+      summary: Refresh access token from the HttpOnly refresh cookie.
+      responses:
+        '200':
+          description: Refreshed session.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthSession'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Clear the refresh cookie for the current session.
+      responses:
+        '200':
+          description: Logout completed.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [loggedOut]
+                        properties:
+                          loggedOut:
+                            type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      operationId: getCurrentUser
+      summary: Return the current authenticated user.
+      responses:
+        '200':
+          description: Current user.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/profile:
+    patch:
+      tags: [Auth]
+      operationId: updateCurrentUserProfile
+      summary: Update editable profile fields for the current user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Updated current user.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/avatar:
+    post:
+      tags: [Auth]
+      operationId: updateCurrentUserAvatar
+      summary: Upload and replace the current user's avatar image.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [avatar]
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Updated current user with avatar URL.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/change-password:
+    post:
+      tags: [Auth]
+      operationId: changeCurrentUserPassword
+      summary: Change the current user's password after validating the current password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Password changed.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PasswordChangeResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/master-data/locations:
+    get:
+      tags: [Master Data]
+      operationId: listLocations
+      summary: List active request locations.
+      responses:
+        '200':
+          $ref: '#/components/responses/MasterDataList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/master-data/categories:
+    get:
+      tags: [Master Data]
+      operationId: listCategories
+      summary: List active request categories.
+      responses:
+        '200':
+          $ref: '#/components/responses/MasterDataList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/master-data/priorities:
+    get:
+      tags: [Master Data]
+      operationId: listPriorities
+      summary: List active request priorities.
+      responses:
+        '200':
+          $ref: '#/components/responses/MasterDataList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/requests:
+    post:
+      tags: [Employee Requests]
+      operationId: createRequest
+      summary: Submit a new maintenance request with optional attachments.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [payload]
+              properties:
+                payload:
+                  description: JSON string matching CreateRequestPayload.
+                  type: string
+                files:
+                  type: array
+                  maxItems: 3
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          $ref: '#/components/responses/RequestDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/employee/requests:
+    get:
+      tags: [Employee Requests]
+      operationId: listEmployeeRequests
+      summary: List requests owned by the authenticated employee.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Status'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/employee/requests/{id}:
+    get:
+      tags: [Employee Requests]
+      operationId: getEmployeeRequest
+      summary: Return one employee-owned request.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/employee/requests/{requestId}/attachments/{attachmentId}:
+    get:
+      tags: [Employee Requests]
+      operationId: getEmployeeRequestAttachment
+      summary: Download one attachment visible to the employee.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AttachmentId'
+      responses:
+        '200':
+          $ref: '#/components/responses/BinaryFile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/manager/dashboard:
+    get:
+      tags: [Manager Portfolio]
+      operationId: getManagerDashboard
+      summary: Return dashboard counts, SLA alerts, and drill-down links.
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/LocationId'
+      responses:
+        '200':
+          $ref: '#/components/responses/ManagerDashboard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/queue:
+    get:
+      tags: [Manager Requests]
+      operationId: listManagerQueue
+      summary: List Submitted, InReview, or Rejected requests in the triage queue.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Submitted, InReview, Rejected]
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/requests:
+    get:
+      tags: [Manager Requests]
+      operationId: listManagerRequests
+      summary: List the full maintenance request portfolio for managers.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/LocationId'
+        - name: overdue
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/requests/{id}:
+    get:
+      tags: [Manager Requests]
+      operationId: getManagerRequest
+      summary: Return manager request detail including server-derived permissions.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/manager/requests/{requestId}/attachments/{attachmentId}:
+    get:
+      tags: [Manager Requests]
+      operationId: getManagerRequestAttachment
+      summary: Download one request attachment visible to managers.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AttachmentId'
+      responses:
+        '200':
+          $ref: '#/components/responses/BinaryFile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/manager/requests/{id}/triage:
+    patch:
+      tags: [Manager Requests]
+      operationId: triageRequest
+      summary: Move a Submitted request to InReview after manager triage.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriageRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/manager/requests/{id}/reject:
+    patch:
+      tags: [Manager Requests]
+      operationId: rejectRequest
+      summary: Reject a Submitted or InReview request.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 5
+                  maxLength: 1000
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/manager/requests/{id}/assignments:
+    post:
+      tags: [Manager Assignments]
+      operationId: assignRequest
+      summary: Assign an InReview request to an eligible technician.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/manager/requests/{id}/reassign:
+    post:
+      tags: [Manager Assignments]
+      operationId: reassignRequest
+      summary: Move an active assignment to another technician.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReassignRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/manager/requests/{id}/close:
+    post:
+      tags: [Manager Requests]
+      operationId: closeRequest
+      summary: Close a Resolved request after verification.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                closingNote:
+                  type: string
+                  maxLength: 1000
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/manager/requests/{id}/reopen:
+    post:
+      tags: [Manager Requests]
+      operationId: reopenRequest
+      summary: Reopen a Resolved or Closed request.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 5
+                  maxLength: 1000
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/manager/technicians:
+    get:
+      tags: [Manager Portfolio]
+      operationId: listTechnicians
+      summary: List technicians with workload band and assignment counts.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          $ref: '#/components/responses/TechnicianList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/technicians/eligible:
+    get:
+      tags: [Manager Assignments]
+      operationId: listEligibleTechnicians
+      summary: List active technicians sorted by current active workload.
+      responses:
+        '200':
+          $ref: '#/components/responses/TechnicianList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/technicians/{id}:
+    get:
+      tags: [Manager Portfolio]
+      operationId: getTechnicianProfile
+      summary: Return technician profile, workload, and assignment history.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/TechnicianProfile'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/manager/reports:
+    get:
+      tags: [Manager Portfolio]
+      operationId: getManagerReports
+      summary: Return category, priority, workload, and SLA report aggregates.
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/LocationId'
+      responses:
+        '200':
+          $ref: '#/components/responses/ManagerReports'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/settings:
+    get:
+      tags: [Manager Portfolio]
+      operationId: getManagerSettings
+      summary: Return manager settings, reference data, capabilities, and preferences.
+      responses:
+        '200':
+          $ref: '#/components/responses/ManagerSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/settings/system-configuration:
+    patch:
+      tags: [Manager Portfolio]
+      operationId: updateManagerSystemConfiguration
+      summary: Update manager-controlled system configuration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManagerSystemConfigurationUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/ManagerSystemConfiguration'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/settings/appearance:
+    patch:
+      tags: [Manager Portfolio]
+      operationId: updateManagerAppearance
+      summary: Update current manager UI appearance preferences.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManagerAppearanceUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/ManagerAppearance'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/settings/export:
+    get:
+      tags: [Manager Portfolio]
+      operationId: exportManagerSystemData
+      summary: Export manager-visible system/request data as CSV.
+      responses:
+        '200':
+          description: CSV export.
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/registration-requests:
+    get:
+      tags: [Registration Requests]
+      operationId: listRegistrationRequests
+      summary: List pending, approved, and rejected account requests.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          $ref: '#/components/responses/RegistrationRequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/manager/registration-requests/{id}:
+    get:
+      tags: [Registration Requests]
+      operationId: getRegistrationRequest
+      summary: Return one account registration request.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/RegistrationRequestDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/manager/registration-requests/{id}/approve:
+    post:
+      tags: [Registration Requests]
+      operationId: approveRegistrationRequest
+      summary: Approve a pending account registration request.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/RegistrationRequestDetail'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/manager/registration-requests/{id}/reject:
+    post:
+      tags: [Registration Requests]
+      operationId: rejectRegistrationRequest
+      summary: Reject a pending account registration request.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 5
+                  maxLength: 1000
+      responses:
+        '200':
+          $ref: '#/components/responses/RegistrationRequestDetail'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/technician/assignments:
+    get:
+      tags: [Technician Tasks]
+      operationId: listTechnicianAssignments
+      summary: List requests actively assigned to the authenticated technician.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Status'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/technician/assignments/{id}:
+    get:
+      tags: [Technician Tasks]
+      operationId: getTechnicianAssignment
+      summary: Return assigned task detail and server-derived action permissions.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/technician/assignments/{requestId}/attachments/{attachmentId}:
+    get:
+      tags: [Technician Tasks]
+      operationId: getTechnicianRequestAttachment
+      summary: Download an attachment visible to the assigned technician.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AttachmentId'
+      responses:
+        '200':
+          $ref: '#/components/responses/BinaryFile'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/technician/assignments/{requestId}/evidence:
+    post:
+      tags: [Technician Tasks]
+      operationId: uploadTechnicianEvidence
+      summary: Upload technician evidence images for an active task.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                label:
+                  type: string
+                  enum: [BEFORE, AFTER, OTHER]
+                files:
+                  type: array
+                  maxItems: 3
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/technician/assignments/{requestId}/work-logs:
+    post:
+      tags: [Technician Tasks]
+      operationId: addTechnicianWorkLog
+      summary: Add work log and optionally transition task execution status.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddWorkLog'
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/technician/assignments/{requestId}/resolve:
+    post:
+      tags: [Technician Tasks]
+      operationId: resolveTechnicianTask
+      summary: Mark an InProgress task resolved after evidence upload.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [completionNote]
+              properties:
+                completionNote:
+                  type: string
+                  minLength: 5
+                  maxLength: 2000
+      responses:
+        '200':
+          $ref: '#/components/responses/RequestDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/v1/technician/profile:
+    get:
+      tags: [Technician Tasks]
+      operationId: getCurrentTechnicianProfile
+      summary: Return the authenticated technician profile and task statistics.
+      responses:
+        '200':
+          $ref: '#/components/responses/TechnicianProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/requests/{requestId}/comments:
+    get:
+      tags: [Comments]
+      operationId: listRequestComments
+      summary: List comments visible to the current role for one request.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          $ref: '#/components/responses/CommentList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Comments]
+      operationId: postRequestComment
+      summary: Add a top-level comment or reply to one request.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                parentCommentId:
+                  type: string
+      responses:
+        '201':
+          $ref: '#/components/responses/CommentDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: List notifications for the authenticated user.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, unread, read]
+      responses:
+        '200':
+          $ref: '#/components/responses/NotificationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/notifications/preferences:
+    get:
+      tags: [Notifications]
+      operationId: getNotificationPreferences
+      summary: Return notification preferences for the authenticated user.
+      responses:
+        '200':
+          $ref: '#/components/responses/NotificationPreferences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Notifications]
+      operationId: updateNotificationPreferences
+      summary: Update notification preferences for the authenticated user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferencesUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/NotificationPreferences'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Mark one notification as read.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/NotificationDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Mark all current-user notifications as read.
+      responses:
+        '200':
+          description: Read count updated.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          updatedCount:
+                            type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema:
+        type: integer
+    AttachmentId:
+      name: attachmentId
+      in: path
+      required: true
+      schema:
+        type: integer
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Search:
+      name: search
+      in: query
+      schema:
+        type: string
+    Status:
+      name: status
+      in: query
+      schema:
+        type: string
+        enum: [Submitted, InReview, Assigned, InProgress, OnHold, Resolved, Closed, Rejected]
+    From:
+      name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    To:
+      name: to
+      in: query
+      schema:
+        type: string
+        format: date
+    LocationId:
+      name: locationId
+      in: query
+      schema:
+        type: integer
+  responses:
+    Unauthorized:
+      description: Missing or invalid authentication.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: Authenticated user cannot access this resource.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Resource was not found or is intentionally hidden.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: Conflict with existing persisted data.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    ValidationError:
+      description: Request validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    UnprocessableEntity:
+      description: Business rule prevented the requested transition.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    BinaryFile:
+      description: Binary attachment file.
+      content:
+        application/octet-stream:
+          schema:
+            type: string
+            format: binary
+    MasterDataList:
+      description: Master data rows.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MasterDataItem'
+    RequestList:
+      description: Paginated request list.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PaginatedRequests'
+    RequestDetail:
+      description: Request detail.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MaintenanceRequest'
+    ManagerDashboard:
+      description: Manager dashboard aggregate payload.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    ManagerReports:
+      description: Manager report aggregate payload.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    ManagerSettings:
+      description: Manager settings payload.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    ManagerSystemConfiguration:
+      description: Manager system configuration.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ManagerSystemConfiguration'
+    ManagerAppearance:
+      description: Manager appearance preferences.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ManagerAppearance'
+    TechnicianList:
+      description: Technician list payload.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    TechnicianProfile:
+      description: Technician profile payload.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    RegistrationRequestList:
+      description: Paginated registration requests.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    RegistrationRequestDetail:
+      description: Registration request detail.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RegistrationRequest'
+    CommentList:
+      description: Paginated comments.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    CommentDetail:
+      description: Comment detail.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Comment'
+    NotificationList:
+      description: Paginated notifications.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+    NotificationDetail:
+      description: Notification detail.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Notification'
+    NotificationPreferences:
+      description: Current-user notification preferences.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/NotificationPreferences'
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data: {}
+    ErrorEnvelope:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details: {}
+    HealthResponse:
+      type: object
+      required: [status, uptime, version]
+      properties:
+        status:
+          type: string
+          example: ok
+        uptime:
+          type: number
+        version:
+          type: string
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+        password:
+          type: string
+          format: password
+    AuthSession:
+      type: object
+      required: [accessToken, user]
+      properties:
+        accessToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+    User:
+      type: object
+      required: [id, username, email, fullName, accountStatus, createdAt, role]
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        accountStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        role:
+          type: string
+          enum: [EMPLOYEE, TECHNICIAN, MANAGER]
+    UpdateProfileRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 150
+        phone:
+          type: string
+          nullable: true
+          maxLength: 32
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+    PasswordChangeResponse:
+      type: object
+      required: [updated]
+      properties:
+        updated:
+          type: boolean
+    RegisterRequest:
+      type: object
+      required: [fullName, username, email, password, requestedRole]
+      properties:
+        fullName:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        phone:
+          type: string
+        department:
+          type: string
+        requestedRole:
+          type: string
+          enum: [EMPLOYEE, TECHNICIAN]
+    RegistrationRequestCreated:
+      type: object
+      required: [id, status, createdAt]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [PendingApproval]
+        createdAt:
+          type: string
+          format: date-time
+    RegistrationRequest:
+      type: object
+      required: [id, fullName, username, email, requestedRole, status, createdAt]
+      properties:
+        id:
+          type: string
+        fullName:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        requestedRole:
+          type: string
+        status:
+          type: string
+          enum: [PendingApproval, Approved, Rejected]
+        rejectionReason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    MasterDataItem:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+    PaginatedRequests:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenanceRequest'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+    PaginationMeta:
+      type: object
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+    MaintenanceRequest:
+      type: object
+      required: [id, ticketNo, title, status, requester, location, createdAt]
+      properties:
+        id:
+          type: string
+        ticketNo:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/RequestStatus'
+        requester:
+          $ref: '#/components/schemas/UserSummary'
+        location:
+          $ref: '#/components/schemas/LocationSummary'
+        reportedCategory:
+          $ref: '#/components/schemas/MasterDataItem'
+        reportedPriority:
+          $ref: '#/components/schemas/Priority'
+        category:
+          $ref: '#/components/schemas/MasterDataItem'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        dueAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        permissions:
+          type: object
+          additionalProperties:
+            type: boolean
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+        statusHistory:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatusHistory'
+        activeAssignment:
+          $ref: '#/components/schemas/Assignment'
+        workLogs:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkLog'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+    RequestStatus:
+      type: string
+      enum: [Submitted, InReview, Assigned, InProgress, OnHold, Resolved, Closed, Rejected]
+    Priority:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+          enum: [CRIT, HIGH, MED, LOW, PLAN]
+        name:
+          type: string
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        fullName:
+          type: string
+    LocationSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: string
+        technician:
+          $ref: '#/components/schemas/UserSummary'
+        assignedBy:
+          $ref: '#/components/schemas/UserSummary'
+        assignedAt:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+    StatusHistory:
+      type: object
+      properties:
+        id:
+          type: string
+        fromStatus:
+          type: string
+          nullable: true
+        toStatus:
+          $ref: '#/components/schemas/RequestStatus'
+        note:
+          type: string
+          nullable: true
+        changedAt:
+          type: string
+          format: date-time
+    WorkLog:
+      type: object
+      properties:
+        id:
+          type: string
+        logNote:
+          type: string
+        timeSpentMinutes:
+          type: integer
+        loggedAt:
+          type: string
+          format: date-time
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: string
+        attachmentType:
+          type: string
+          nullable: true
+        originalFileName:
+          type: string
+          nullable: true
+        mimeType:
+          type: string
+          nullable: true
+        fileSizeBytes:
+          type: string
+          nullable: true
+    TriageRequest:
+      type: object
+      required: [categoryId, priorityId, dueAt]
+      properties:
+        categoryId:
+          type: integer
+        priorityId:
+          type: integer
+        dueAt:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 1000
+    AssignRequest:
+      type: object
+      required: [technicianId]
+      properties:
+        technicianId:
+          type: integer
+        assignmentNote:
+          type: string
+          maxLength: 500
+    ReassignRequest:
+      type: object
+      required: [technicianId, reason]
+      properties:
+        technicianId:
+          type: integer
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 1000
+    AddWorkLog:
+      type: object
+      required: [logNote]
+      properties:
+        logNote:
+          type: string
+          minLength: 5
+          maxLength: 1000
+        statusTransition:
+          type: string
+          enum: [START_WORK, PUT_ON_HOLD, RESUME_WORK]
+        timeSpentMinutes:
+          type: integer
+          minimum: 0
+          maximum: 1440
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+        content:
+          type: string
+        author:
+          $ref: '#/components/schemas/UserSummary'
+        createdAt:
+          type: string
+          format: date-time
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+        notificationType:
+          type: string
+        title:
+          type: string
+          nullable: true
+        message:
+          type: string
+          nullable: true
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    NotificationPreferences:
+      type: object
+      required:
+        - newTaskAssigned
+        - taskUpdates
+        - overdueAlerts
+        - weeklySummaryEmails
+        - eventGroups
+      properties:
+        newTaskAssigned:
+          type: boolean
+        taskUpdates:
+          type: boolean
+        overdueAlerts:
+          type: boolean
+        weeklySummaryEmails:
+          type: boolean
+        eventGroups:
+          $ref: '#/components/schemas/NotificationEventGroups'
+    NotificationEventGroups:
+      type: object
+      required:
+        - newMaintenanceRequests
+        - taskAssigned
+        - taskCompletion
+        - systemAnnouncements
+      properties:
+        newMaintenanceRequests:
+          type: boolean
+        taskAssigned:
+          type: boolean
+        taskCompletion:
+          type: boolean
+        systemAnnouncements:
+          type: boolean
+    NotificationPreferencesUpdate:
+      type: object
+      properties:
+        newTaskAssigned:
+          type: boolean
+        taskUpdates:
+          type: boolean
+        overdueAlerts:
+          type: boolean
+        weeklySummaryEmails:
+          type: boolean
+        eventGroups:
+          $ref: '#/components/schemas/NotificationEventGroupsUpdate'
+    NotificationEventGroupsUpdate:
+      type: object
+      properties:
+        newMaintenanceRequests:
+          type: boolean
+        taskAssigned:
+          type: boolean
+        taskCompletion:
+          type: boolean
+        systemAnnouncements:
+          type: boolean
+    ManagerSystemConfiguration:
+      type: object
+      required: [defaultPriorityCode, technicianWorkloadLimit, autoAssignmentMode]
+      properties:
+        defaultPriorityCode:
+          type: string
+          example: MED
+        technicianWorkloadLimit:
+          type: integer
+          minimum: 1
+          maximum: 20
+          example: 5
+        autoAssignmentMode:
+          type: string
+          enum: [DISABLED]
+    ManagerSystemConfigurationUpdate:
+      type: object
+      properties:
+        defaultPriorityCode:
+          type: string
+          minLength: 1
+          maxLength: 20
+        technicianWorkloadLimit:
+          type: integer
+          minimum: 1
+          maximum: 20
+    ManagerAppearance:
+      type: object
+      required: [themeMode, language, timeZone]
+      properties:
+        themeMode:
+          type: string
+          enum: [SYSTEM_LIGHT]
+        language:
+          type: string
+          example: en-US
+        timeZone:
+          type: string
+          example: Asia/Saigon
+    ManagerAppearanceUpdate:
+      type: object
+      properties:
+        themeMode:
+          type: string
+          enum: [SYSTEM_LIGHT]
+        language:
+          type: string
+          minLength: 2
+          maxLength: 16
+        timeZone:
+          type: string
+          minLength: 3
+          maxLength: 64
